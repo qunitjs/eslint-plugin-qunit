@@ -25,6 +25,13 @@ ruleTester.run("literal-compare-order", rule, {
         testUtils.wrapInTest("equal(variable, 'Literal', 'Message');"),
         testUtils.wrapInTest("assert.equal(variable, 'Literal');"),
         testUtils.wrapInTest("assert.equal(variable, 'Literal', 'Message');"),
+        testUtils.wrapInTest("assert.equal('foo', ['foo']);"),
+        testUtils.wrapInTest("assert.equal(0, [0]);"),
+        testUtils.wrapInTest(
+            "assert.equal('foo', { toString: function() { return 'foo'; } });",
+        ),
+        testUtils.wrapInTest("assert.deepEqual(null, { items: [0] });"),
+        testUtils.wrapInTest("assert.equal([0], 0);"),
         testUtils.wrapInTest("equal();"), // avoid crash with missing arguments
         testUtils.wrapInTest("equal(variable);"), // avoid crash with missing arguments
 
@@ -103,6 +110,18 @@ ruleTester.run("literal-compare-order", rule, {
                     },
                 },
             ],
+        },
+        {
+            code: testUtils.wrapInTest("assert.equal(0, [variable]);"),
+            output: testUtils.wrapInTest("assert.equal([variable], 0);"),
+            errors: [{ messageId: "actualFirst" }],
+        },
+        {
+            code: testUtils.wrapInTest("assert.equal(0, { value: variable });"),
+            output: testUtils.wrapInTest(
+                "assert.equal({ value: variable }, 0);",
+            ),
+            errors: [{ messageId: "actualFirst" }],
         },
         {
             // TypeScript: test callback is adding a type to `this`
