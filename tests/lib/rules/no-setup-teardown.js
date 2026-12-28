@@ -83,5 +83,45 @@ ruleTester.run("no-setup-teardown", rule, {
                 },
             ],
         },
+        {
+            code: "QUnit.module('module', { setup, teardown });",
+            output: "QUnit.module('module', { beforeEach: setup, afterEach: teardown });",
+            errors: [
+                {
+                    messageId: "noSetupTeardown",
+                    data: {
+                        forbidden: "setup",
+                        preferred: "beforeEach",
+                    },
+                },
+                {
+                    messageId: "noSetupTeardown",
+                    data: {
+                        forbidden: "teardown",
+                        preferred: "afterEach",
+                    },
+                },
+            ],
+        },
+        {
+            code: "QUnit.module('module', { setup() {}, async teardown() {} });",
+            output: "QUnit.module('module', { beforeEach() {}, async afterEach() {} });",
+            errors: [
+                {
+                    messageId: "noSetupTeardown",
+                    data: {
+                        forbidden: "setup",
+                        preferred: "beforeEach",
+                    },
+                },
+                {
+                    messageId: "noSetupTeardown",
+                    data: {
+                        forbidden: "teardown",
+                        preferred: "afterEach",
+                    },
+                },
+            ],
+        },
     ],
 });
