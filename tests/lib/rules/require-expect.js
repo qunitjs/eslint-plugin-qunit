@@ -111,6 +111,20 @@ ruleTester.run("require-expect", rule, {
             options: ["except-simple"],
         },
 
+        // non-assertion calls in nested functions or blocks without assert param are ok
+        {
+            code: "test('name', function() { sinon.stub(() => reject()); });",
+            options: ["except-simple"],
+        },
+        {
+            code: "test('name', function() { run(() => { console.log('o hai!'); }); });",
+            options: ["except-simple"],
+        },
+        {
+            code: "test('name', function() { for (let i = 0; i < 3; i++) { doWork(i); } });",
+            options: ["except-simple"],
+        },
+
         // assert in block with expect at the top of test context is ok
         {
             code: "test('name', function(assert) { assert.expect(0); if (false) { assert.ok(false) } });",
