@@ -24,6 +24,12 @@ regarded as "expected" values, rather than actual values, and then flags
 assertions in which the literal/"expected" value is known to be in the argument
 slot reserved for the "actual" value.
 
+When both arguments are literals, the rule cannot infer their intended order.
+For example, the rule leaves `assert.equal(0, [0])` and
+`assert.equal("foo", { toString() { return "foo"; } })` unchanged.
+It still warns about `assert.equal(0, [variable])` because the array contains
+a variable.
+
 ## Rule Details
 
 The following patterns are considered warnings:
