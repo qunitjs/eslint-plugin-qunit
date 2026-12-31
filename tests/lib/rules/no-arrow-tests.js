@@ -325,5 +325,68 @@ ruleTester.run("no-arrow-tests", rule, {
                 },
             ],
         },
+        {
+            code: "QUnit.test('a test 9', (assert) => (assert.ok(true)));",
+            output: "QUnit.test('a test 9', function(assert) { return (assert.ok(true)); });",
+            errors: [
+                {
+                    messageId: "noArrowFunction",
+                },
+            ],
+        },
+        {
+            code: "QUnit.test('a test 10', assert => (foo(), assert.ok(true)));",
+            output: "QUnit.test('a test 10', function(assert) { return (foo(), assert.ok(true)); });",
+            errors: [
+                {
+                    messageId: "noArrowFunction",
+                },
+            ],
+        },
+        {
+            code: "QUnit.test('a test 11', async assert => (await foo(assert)));",
+            output: "QUnit.test('a test 11', async function(assert) { return (await foo(assert)); });",
+            errors: [
+                {
+                    messageId: "noArrowFunction",
+                },
+            ],
+        },
+        {
+            code: "QUnit.test('a test 12', assert => /* comment */ (assert.ok(true)));",
+            output: "QUnit.test('a test 12', function(assert)/* comment */ { return (assert.ok(true)); });",
+            errors: [
+                {
+                    messageId: "noArrowFunction",
+                },
+            ],
+        },
+        {
+            code: "QUnit.test('a test 13', assert => // comment\n{ assert.ok(true); });",
+            output: "QUnit.test('a test 13', function(assert)// comment\n{ assert.ok(true); });",
+            errors: [
+                {
+                    messageId: "noArrowFunction",
+                },
+            ],
+        },
+        {
+            code: "QUnit.test('a test 14', assert => // comment\nassert.ok(true));",
+            output: "QUnit.test('a test 14', function(assert)// comment\n{ return assert.ok(true); });",
+            errors: [
+                {
+                    messageId: "noArrowFunction",
+                },
+            ],
+        },
+        {
+            code: "QUnit.module('module', { beforeEach: () => ({ foo: 'bar' }) });",
+            output: "QUnit.module('module', { beforeEach: function() { return ({ foo: 'bar' }); } });",
+            errors: [
+                {
+                    messageId: "noArrowFunction",
+                },
+            ],
+        },
     ],
 });
