@@ -193,7 +193,7 @@ ruleTester.run("resolve-async", rule, {
         },
         {
             code: "QUnit.module('name', { before: function () { QUnit.stop(); } });",
-            errors: [createNeedStartCallsMessage("Property")],
+            errors: [createNeedStartCallsMessage()],
         },
         {
             code: "QUnit.module('name', { beforeEach: function () { QUnit.stop(); } });",
@@ -205,7 +205,7 @@ ruleTester.run("resolve-async", rule, {
         },
         {
             code: "QUnit.module('name', { after: function () { QUnit.stop(); } });",
-            errors: [createNeedStartCallsMessage("Property")],
+            errors: [createNeedStartCallsMessage()],
         },
 
         // Multiple start() calls needed
