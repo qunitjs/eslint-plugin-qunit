@@ -17,7 +17,7 @@ const rule = require("../../../lib/rules/no-hooks-from-ancestor-modules"),
 
 /**
  * @param {{ invokedMethodName: string, usedHooksIdentifierName: string }} params
- * @returns {{messageId: string, data: Record<string, string>, type: string}}
+ * @returns {{messageId: string, data: Record<string, string>}}
  */
 function createError({ invokedMethodName, usedHooksIdentifierName }) {
     return {
@@ -26,7 +26,6 @@ function createError({ invokedMethodName, usedHooksIdentifierName }) {
             invokedMethodName,
             usedHooksIdentifierName,
         },
-        type: "MemberExpression",
     };
 }
 
@@ -40,6 +39,21 @@ ruleTester.run("no-hooks-from-ancestor-modules", rule, {
         "QUnit.testDone(function() {});",
         `
         QUnit.module("module");
+        `,
+        `
+        QUnit.module(123);
+        `,
+        `
+        QUnit.module();
+        `,
+        `
+        QUnit.module(undefined);
+        `,
+        `
+        QUnit.module(null);
+        `,
+        `
+        QUnit.module(someVariable);
         `,
         `
         QUnit.module("module", function() { test("it1", function() {}); });
@@ -130,6 +144,13 @@ ruleTester.run("no-hooks-from-ancestor-modules", rule, {
                 });
             });
         });
+        `,
+        `
+        function foo(name) {
+            QUnit.module(name, function (hooks) {
+                hooks.beforeEach(function () {});
+            });
+        }
         `,
 
         {
@@ -298,6 +319,24 @@ ruleTester.run("no-hooks-from-ancestor-modules", rule, {
             errors: [
                 createError({
                     invokedMethodName: "afterEach",
+                    usedHooksIdentifierName: "hooks",
+                }),
+            ],
+        },
+
+        {
+            code: `
+                function foo(name) {
+                    QUnit.module(\`\${name} parent\`, function (hooks) {
+                        QUnit.module(name, function () {
+                            hooks.beforeEach(function () {});
+                        });
+                    });
+                }
+            `,
+            errors: [
+                createError({
+                    invokedMethodName: "beforeEach",
                     usedHooksIdentifierName: "hooks",
                 }),
             ],

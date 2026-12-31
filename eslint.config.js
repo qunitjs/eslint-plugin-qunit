@@ -4,24 +4,24 @@ const js = require("@eslint/js");
 
 // @ts-expect-error -- TODO: no types yet
 const eslintPluginEslintComments = require("@eslint-community/eslint-plugin-eslint-comments/configs");
-
-// @ts-expect-error -- TODO: no types yet -- https://github.com/eslint-community/eslint-plugin-eslint-plugin/issues/310
-const eslintPluginEslintPluginAll = require("eslint-plugin-eslint-plugin/configs/all");
+const {
+    default: eslintPluginEslintPlugin,
+} = require("eslint-plugin-eslint-plugin");
 const eslintPluginMarkdown = require("eslint-plugin-markdown");
 const eslintPluginMocha = require("eslint-plugin-mocha");
 const eslintPluginN = require("eslint-plugin-n");
 const eslintPluginPrettierRecommended = require("eslint-plugin-prettier/recommended");
-const eslintPluginUnicorn = require("eslint-plugin-unicorn");
+const { default: eslintPluginUnicorn } = require("eslint-plugin-unicorn");
 const globals = require("globals");
 
 module.exports = [
     js.configs.recommended,
 
     eslintPluginEslintComments.recommended,
-    eslintPluginEslintPluginAll,
+    eslintPluginEslintPlugin.configs.all,
     eslintPluginN.configs["flat/recommended"],
     eslintPluginPrettierRecommended,
-    eslintPluginUnicorn.configs["flat/recommended"],
+    eslintPluginUnicorn.configs.recommended,
 
     {
         ...eslintPluginMocha.configs.flat.recommended,
@@ -195,6 +195,8 @@ module.exports = [
             "no-unused-vars": "off",
             "no-var": "off",
             strict: "off",
+            // Doc examples intentionally show QUnit APIs / anti-patterns.
+            "unicorn/no-instanceof-builtins": "off",
         },
     },
     {
@@ -204,6 +206,6 @@ module.exports = [
         },
     },
     {
-        ignores: ["dist/**/*"],
+        ignores: ["dist/**/*", "scripts/**/*"],
     },
 ];
