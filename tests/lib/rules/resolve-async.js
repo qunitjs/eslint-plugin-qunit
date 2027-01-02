@@ -45,6 +45,19 @@ function createAsyncCallbackNotCalledMessage(callbackVar) {
     };
 }
 
+/**
+ * @param {string=} assertVar
+ * @returns {{messageId: string, data: {[]: string}}}
+ */
+function createAsyncCallbackNotSavedMessage(assertVar) {
+    return {
+        messageId: "asyncCallbackNotSaved",
+        data: {
+            assertVar: assertVar || "assert",
+        },
+    };
+}
+
 //------------------------------------------------------------------------------
 // Tests
 //------------------------------------------------------------------------------
@@ -155,6 +168,13 @@ ruleTester.run("resolve-async", rule, {
         // module properties that aren't hooks should not be flagged
         "QUnit.module({ someProp: function () { QUnit.stop(); } });",
         "QUnit.module({ someProp: function (assert) { assert.async(); } });",
+
+        // assert.async() return value directly consumed
+        "QUnit.test('name', function (assert) { assert.async()(); });",
+        "QUnit.test('name', function (assert) { setTimeout(assert.async(), 0); });",
+        "QUnit.test('name', function (assert) { Promise.resolve().then(assert.async()); });",
+        "QUnit.test('name', function () { assert.async(); });",
+        "assert.async();",
     ],
 
     invalid: [
@@ -500,6 +520,52 @@ ruleTester.run("resolve-async", rule, {
         {
             code: "QUnit.module({ setup: function (foo) { var done = foo.async(); } });",
             errors: [createAsyncCallbackNotCalledMessage()],
+        },
+
+        // discarded assert.async() calls
+        {
+            code: "test('name', function (assert) { assert.async(); });",
+            errors: [createAsyncCallbackNotSavedMessage()],
+        },
+        {
+            code: "QUnit.test('name', function (assert) { assert.async(); });",
+            errors: [createAsyncCallbackNotSavedMessage()],
+        },
+        {
+            code: "QUnit.test('name', function (assert) { assert.async(2); });",
+            errors: [createAsyncCallbackNotSavedMessage()],
+        },
+        {
+            code: "QUnit.test('name', function (foo) { foo.async(); });",
+            errors: [createAsyncCallbackNotSavedMessage("foo")],
+        },
+        {
+            code: "QUnit.test('name', (assert) => { assert.async(); });",
+            errors: [createAsyncCallbackNotSavedMessage()],
+        },
+        {
+            code: "QUnit.module('name', { before: function (assert) { assert.async(); } });",
+            errors: [createAsyncCallbackNotSavedMessage()],
+        },
+        {
+            code: "QUnit.module('name', { beforeEach: function (assert) { assert.async(); } });",
+            errors: [createAsyncCallbackNotSavedMessage()],
+        },
+        {
+            code: "QUnit.module('name', { afterEach: function (assert) { assert.async(); } });",
+            errors: [createAsyncCallbackNotSavedMessage()],
+        },
+        {
+            code: "QUnit.module('name', { after: function (assert) { assert.async(); } });",
+            errors: [createAsyncCallbackNotSavedMessage()],
+        },
+        {
+            code: "QUnit.module('name', { setup: function (assert) { assert.async(); } });",
+            errors: [createAsyncCallbackNotSavedMessage()],
+        },
+        {
+            code: "QUnit.module('name', { teardown: function (assert) { assert.async(); } });",
+            errors: [createAsyncCallbackNotSavedMessage()],
         },
     ],
 });
