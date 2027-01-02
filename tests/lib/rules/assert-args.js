@@ -82,6 +82,36 @@ ruleTester.run("assert-args", rule, {
             "assert.propEqual(obj[key], expected, key + ' value is true');",
         ),
 
+        // closeTo
+        testUtils.wrapInTest("assert.closeTo(result, expected, delta);"),
+        testUtils.wrapInTest(
+            "assert.closeTo(result, expected, delta, 'Message');",
+        ),
+
+        // propContains
+        testUtils.wrapInTest("assert.propContains(result, expected);"),
+        testUtils.wrapInTest(
+            "assert.propContains(result, expected, 'Message');",
+        ),
+
+        // notPropContains
+        testUtils.wrapInTest("assert.notPropContains(result, expected);"),
+        testUtils.wrapInTest(
+            "assert.notPropContains(result, expected, 'Message');",
+        ),
+
+        // rejects
+        testUtils.wrapInTest("assert.rejects(promise);"),
+        testUtils.wrapInTest("assert.rejects(promise, 'Message');"),
+        testUtils.wrapInTest("assert.rejects(promise, TypeError);"),
+        testUtils.wrapInTest("assert.rejects(promise, TypeError, 'Message');"),
+
+        // QUnit never had global versions of these, so they are other functions
+        testUtils.wrapInTest("closeTo(result, expected);"),
+        testUtils.wrapInTest("propContains(result);"),
+        testUtils.wrapInTest("notPropContains(result);"),
+        testUtils.wrapInTest("rejects();"),
+
         // raises
         testUtils.wrapInTest("raises(function () {});"),
         testUtils.wrapInTest("raises(function () {}, 'Message');"),
@@ -691,6 +721,130 @@ ruleTester.run("assert-args", rule, {
                     messageId: "unexpectedArgCount",
                     data: {
                         callee: "assert.propEqual",
+                        argCount: 4,
+                    },
+                },
+            ],
+        },
+
+        // closeTo
+        {
+            code: testUtils.wrapInTest("assert.closeTo(result);"),
+            errors: [
+                {
+                    messageId: "unexpectedArgCountNoMessage",
+                    data: {
+                        callee: "assert.closeTo",
+                        argCount: 1,
+                    },
+                },
+            ],
+        },
+        {
+            code: testUtils.wrapInTest("assert.closeTo(result, expected);"),
+            errors: [
+                {
+                    messageId: "unexpectedArgCountNoMessage",
+                    data: {
+                        callee: "assert.closeTo",
+                        argCount: 2,
+                    },
+                },
+            ],
+        },
+        {
+            code: testUtils.wrapInTest(
+                "assert.closeTo(result, expected, delta, 'Message', extra);",
+            ),
+            errors: [
+                {
+                    messageId: "unexpectedArgCount",
+                    data: {
+                        callee: "assert.closeTo",
+                        argCount: 5,
+                    },
+                },
+            ],
+        },
+
+        // propContains
+        {
+            code: testUtils.wrapInTest("assert.propContains(result);"),
+            errors: [
+                {
+                    messageId: "unexpectedArgCountNoMessage",
+                    data: {
+                        callee: "assert.propContains",
+                        argCount: 1,
+                    },
+                },
+            ],
+        },
+        {
+            code: testUtils.wrapInTest(
+                "assert.propContains(result, expected, 'Message', extra);",
+            ),
+            errors: [
+                {
+                    messageId: "unexpectedArgCount",
+                    data: {
+                        callee: "assert.propContains",
+                        argCount: 4,
+                    },
+                },
+            ],
+        },
+
+        // notPropContains
+        {
+            code: testUtils.wrapInTest("assert.notPropContains(result);"),
+            errors: [
+                {
+                    messageId: "unexpectedArgCountNoMessage",
+                    data: {
+                        callee: "assert.notPropContains",
+                        argCount: 1,
+                    },
+                },
+            ],
+        },
+        {
+            code: testUtils.wrapInTest(
+                "assert.notPropContains(result, expected, 'Message', extra);",
+            ),
+            errors: [
+                {
+                    messageId: "unexpectedArgCount",
+                    data: {
+                        callee: "assert.notPropContains",
+                        argCount: 4,
+                    },
+                },
+            ],
+        },
+
+        // rejects
+        {
+            code: testUtils.wrapInTest("assert.rejects();"),
+            errors: [
+                {
+                    messageId: "unexpectedArgCountNoMessage",
+                    data: {
+                        callee: "assert.rejects",
+                        argCount: 0,
+                    },
+                },
+            ],
+        },
+        {
+            code: testUtils.wrapInTest(
+                "assert.rejects(promise, TypeError, 'Message', extra);",
+            ),
+            errors: [
+                {
+                    messageId: "unexpectedArgCount",
+                    data: {
+                        callee: "assert.rejects",
                         argCount: 4,
                     },
                 },

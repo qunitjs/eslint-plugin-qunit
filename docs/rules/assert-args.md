@@ -16,9 +16,10 @@ assertion message (i.e., a string).
 
 We can apply the same analysis to all of QUnit's assertions. In general,
 `assert.ok()` and `assert.notOk()` expect one argument and one optional message;
-`assert.throws()` and `assert.raises()` expect one or two arguments and one
-optional message; and the other assertions expect two arguments and one optional
-message.
+`assert.throws()`, `assert.raises()` and `assert.rejects()` expect one or two
+arguments and one optional message; `assert.closeTo()` expects three arguments
+and one optional message; and the other assertions expect two arguments and one
+optional message.
 
 ## Rule Details
 
@@ -54,6 +55,26 @@ assert.propEqual();
 assert.propEqual(result);
 assert.propEqual(result, expected, extra);
 assert.propEqual(result, expected, extra, 'message');
+
+// closeTo
+assert.closeTo();
+assert.closeTo(result);
+assert.closeTo(result, expected);
+assert.closeTo(result, expected, delta, 'message', extra);
+
+// propContains
+assert.propContains();
+assert.propContains(result);
+assert.propContains(result, expected, extra, 'message');
+
+// notPropContains
+assert.notPropContains();
+assert.notPropContains(result);
+assert.notPropContains(result, expected, extra, 'message');
+
+// rejects
+assert.rejects();
+assert.rejects(promise, expected, extra, 'message');
 
 // throws
 assert.throws();
@@ -119,6 +140,23 @@ assert.deepEqual(result, expected, 'message');
 // propEqual
 assert.propEqual(result, expected);
 assert.propEqual(result, expected, 'message');
+
+// closeTo
+assert.closeTo(result, expected, delta);
+assert.closeTo(result, expected, delta, 'message');
+
+// propContains
+assert.propContains(result, expected);
+assert.propContains(result, expected, 'message');
+
+// notPropContains
+assert.notPropContains(result, expected);
+assert.notPropContains(result, expected, 'message');
+
+// rejects
+assert.rejects(promise);
+assert.rejects(promise, 'message');
+assert.rejects(promise, expected, 'message');
 
 // throws
 assert.throws(function () {});

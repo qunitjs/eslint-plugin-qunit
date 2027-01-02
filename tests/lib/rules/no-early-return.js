@@ -32,6 +32,11 @@ ruleTester.run("no-early-return", rule, {
         "QUnit[shouldRunTest() ? 'test' : 'skip']('a test', function (assert) { assert.ok(true); });",
         "if (shouldRunTest()) { QUnit.test('a test', function (assert) { assert.ok(true); }); }",
 
+        // The returned expression is evaluated before the return
+        "QUnit.test('a test', function (assert) { return assert.rejects(promise); });",
+        "QUnit.test('a test', (assert) => { return assert.rejects(promise); });",
+        "QUnit.test('a test', function (assert) { return assert.ok(true); });",
+
         // Return statement outside of test is fine
         "(function () { return true; }());",
     ],
@@ -59,6 +64,16 @@ ruleTester.run("no-early-return", rule, {
 
         {
             code: "QUnit.test('a test', (assert) => { if (true) return; assert.ok(true); });",
+            errors: [
+                {
+                    messageId: "noEarlyReturn",
+                },
+            ],
+        },
+
+        // Assertion in the returned expression, but another one is skipped
+        {
+            code: "QUnit.test('a test', function (assert) { if (true) return assert.rejects(promise); assert.ok(true); });",
             errors: [
                 {
                     messageId: "noEarlyReturn",
