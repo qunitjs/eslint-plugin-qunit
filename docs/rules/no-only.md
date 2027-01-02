@@ -24,6 +24,14 @@ only('Name', function() { });
 
 test.only('Name', function() { });
 
+QUnit.only.each('Name', [1, 2], function() { });
+
+QUnit.test.only.each('Name', [1, 2], function() { });
+
+only.each('Name', [1, 2], function() { });
+
+test.only.each('Name', [1, 2], function() { });
+
 ```
 
 The following patterns are not considered warnings:
@@ -37,6 +45,10 @@ QUnit.test('Name', function() { });
 module.test('Name', function() { });
 
 test('Name', function() { });
+
+QUnit.test.each('Name', [1, 2], function() { });
+
+test.each('Name', [1, 2], function() { });
 
 ```
 
