@@ -105,6 +105,20 @@ ruleTester.run("resolve-async", rule, {
         "QUnit.module('name', { afterEach: function () { stop(); start(); start(); } });",
         "module('name', { afterEach: function () { QUnit.stop(); QUnit.start(); QUnit.start(); } });",
         "QUnit.module('name', { afterEach: function () { QUnit.stop(); QUnit.start(); QUnit.start(); } });",
+        "test('name', function () { stop(0); });",
+        "QUnit.test('name', function () { QUnit.stop(0); });",
+        "test('name', function () { stop(2); start(2); });",
+        "QUnit.test('name', function () { QUnit.stop(3); QUnit.start(); QUnit.start(2); });",
+        "test('name', function () { stop(n); });",
+        "QUnit.test('name', function () { QUnit.stop(n); QUnit.start(n); });",
+        "QUnit.test('name', function () { QUnit.stop(-1); });",
+        "QUnit.test('name', function () { QUnit.stop('2'); });",
+        "QUnit.module('name', { before: function () { QUnit.stop(2); QUnit.start(2); } });",
+        "QUnit.module('name', { after: function () { QUnit.stop(2); QUnit.start(2); } });",
+        "QUnit.module('name', { beforeEach: function () { QUnit.stop(2); QUnit.start(); QUnit.start(); } });",
+        "QUnit.module('name', { afterEach: function () { QUnit.stop(2); QUnit.start(); QUnit.start(); } });",
+        "QUnit.module('name', { setup: function () { QUnit.stop(2); QUnit.start(2); } });",
+        "QUnit.module('name', { teardown: function () { QUnit.stop(2); QUnit.start(2); } });",
 
         // assert.async()
         "test('name', function (assert) { var done = assert.async(); done(); });",
@@ -264,6 +278,64 @@ ruleTester.run("resolve-async", rule, {
         {
             code: "QUnit.module('name', { afterEach: function () { QUnit.stop(); QUnit.stop(); } });",
             errors: [createNeedStartCallsMessage(2)],
+        },
+
+        // stop()/start() with numeric semaphore args
+        {
+            code: "QUnit.test('name', function () { QUnit.stop(2); QUnit.start(); });",
+            errors: [createNeedStartCallsMessage()],
+        },
+        {
+            code: "test('name', function () { stop(2); });",
+            errors: [createNeedStartCallsMessage(2)],
+        },
+        {
+            code: "QUnit.test('name', function () { QUnit.stop(2); });",
+            errors: [createNeedStartCallsMessage(2)],
+        },
+        {
+            code: "QUnit.test('name', function () { QUnit.stop(3); QUnit.start(); });",
+            errors: [createNeedStartCallsMessage(2)],
+        },
+        {
+            code: "QUnit.test('name', function () { QUnit.stop(2); QUnit.stop(1); QUnit.start(); });",
+            errors: [createNeedStartCallsMessage(2)],
+        },
+        {
+            code: "asyncTest('name', function () { stop(2); start(); });",
+            errors: [createNeedStartCallsMessage(2)],
+        },
+        {
+            code: "QUnit.asyncTest('name', function () { QUnit.stop(2); QUnit.start(2); });",
+            errors: [createNeedStartCallsMessage()],
+        },
+        {
+            code: "QUnit.test('name', function () { QUnit.stop(0); QUnit.stop(); });",
+            errors: [createNeedStartCallsMessage()],
+        },
+        {
+            code: "QUnit.module('name', { before: function () { QUnit.stop(2); QUnit.start(); } });",
+            errors: [createNeedStartCallsMessage()],
+        },
+        {
+            code: "QUnit.module('name', { beforeEach: function () { QUnit.stop(2); QUnit.start(); } });",
+            errors: [createNeedStartCallsMessage()],
+        },
+        {
+            code: "QUnit.module('name', { afterEach: function () { QUnit.stop(2); QUnit.start(); } });",
+            errors: [createNeedStartCallsMessage()],
+        },
+        {
+            code: "QUnit.module('name', { after: function () { QUnit.stop(2); QUnit.start(); } });",
+            errors: [createNeedStartCallsMessage()],
+        },
+        {
+            code: "QUnit.module('name', { setup: function () { QUnit.stop(2); QUnit.start(); } });",
+            errors: [createNeedStartCallsMessage()],
+        },
+        {
+            code: "QUnit.module('name', { teardown: function () { QUnit.stop(2); QUnit.start(); } });",
+            errors: [createNeedStartCallsMessage()],
         },
 
         // assert.async()
