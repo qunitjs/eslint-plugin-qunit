@@ -58,6 +58,24 @@ ruleTester.run("no-global-assertions", rule, {
             languageOptions: { globals: { strictEqual: true } },
         },
 
+        // QUnit never had global versions of these
+        {
+            code: testUtils.wrapInTest("closeTo(a, b, c);"),
+            languageOptions: { globals: { closeTo: true } },
+        },
+        {
+            code: testUtils.wrapInTest("propContains(a, b);"),
+            languageOptions: { globals: { propContains: true } },
+        },
+        {
+            code: testUtils.wrapInTest("notPropContains(a, b);"),
+            languageOptions: { globals: { notPropContains: true } },
+        },
+        {
+            code: testUtils.wrapInTest("rejects(a);"),
+            languageOptions: { globals: { rejects: true } },
+        },
+
         // Intentionally not covered by this rule
         testUtils.wrapInTest("expect(1);"),
     ],
